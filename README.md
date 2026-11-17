@@ -1,1 +1,1 @@
-GraphQL vulnerabilities
+# Project on API Testing — GraphQL vulnerabilities
