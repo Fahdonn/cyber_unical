@@ -1,3 +1,4 @@
 # LaTeX build artifacts — keep only the .tex source
 slides/presentation.*
 !slides/presentation.tex
+.venv
