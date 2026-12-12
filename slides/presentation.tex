@@ -55,10 +55,67 @@
 
 \begin{frame}{What is GraphQL?}
     % TODO: principle, single endpoint, client-defined queries
+    GraphQL is a \textbf{query language for APIs}. Clients specify exactly
+    which fields they want the server to return.
+
+    \medskip
+    \begin{itemize}
+        \item The \textbf{schema} describes the available types, fields and
+              relationships.
+        \item Clients typically send queries to a single endpoint, such as
+              \texttt{/graphql}.
+        \item The server fetches the requested data from one or more sources
+              and returns it in the shape of the query.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{GraphQL vs REST}
+\begin{frame}[fragile]{GraphQL vs REST}
     % TODO: comparison, key vocabulary (query, mutation, schema, resolver, aliases)
+    A blog page needs a post's title and its author's name.
+
+    \medskip
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+        \textbf{REST}
+
+        In this API, the post includes the author's ID, so the app makes two requests.
+\begin{lstlisting}
+GET /posts/1
+GET /authors/7
+\end{lstlisting}
+        A REST API could also include the author's name in the first response.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \textbf{GraphQL}
+
+        The app selects both fields in one query sent to \texttt{/graphql}.
+\begin{lstlisting}
+query {
+  post(id: 1) {
+    title
+    author {
+      name
+    }
+  }
+}
+\end{lstlisting}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{GraphQL terms in the blog example}
+    \begin{itemize}
+        \setlength{\itemsep}{0.7em}
+        \item A \textbf{schema} lists what the app can ask for. For example,
+              a post has a title and an author, and an author has a name.
+        \item A \textbf{query} reads data, like the title of post 1.
+        \item A \textbf{mutation} changes data, like updating that title.
+        \item A \textbf{resolver} is server code that provides a field's value.
+              It might use the author's ID to look up their name.
+        \item An \textbf{alias} gives a field a different name in the response.
+              With \texttt{headline: title}, the app receives the title under
+              the key \texttt{headline}.
+    \end{itemize}
 \end{frame}
 
 % ============================================================
