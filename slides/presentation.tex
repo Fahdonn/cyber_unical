@@ -3,7 +3,7 @@
 % ======================== PACKAGES ========================
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel}
+\usepackage[english]{babel}
 \usepackage{listings}
 \usepackage{xcolor}
 
@@ -23,86 +23,93 @@
 }
 
 % ======================== TITLE ========================
-\title[GraphQL Brute Force]{Contournement des protections anti-brute force en GraphQL}
-\subtitle{Lab PortSwigger -- API Testing}
-\institute{Unical -- Cyber offense and defense}
+\title[GraphQL vulnerabilities]{GraphQL vulnerabilities}
+\author[Vaněček, Azancot, Petr, Le Sausse]{Adam Vaněček, Quentin Azancot, Petr, Nathan Le Sausse}
+\institute[UniCal]{Università della Calabria -- Cyber offense and defense}
 \date{\today}
 
 % ======================== DOCUMENT ========================
 \begin{document}
 
+% ---- Title slide ----
 \begin{frame}
     \titlepage
 \end{frame}
 
-\begin{frame}{Plan}
+% ---- Outline ----
+\begin{frame}{Outline}
     \tableofcontents
 \end{frame}
 
-% ------------------------------------------------------------
-\section{Contexte}
+% ============================================================
+\section{Introduction}
+% ============================================================
 
-\begin{frame}{Contexte}
-    \begin{itemize}
-        \item Lab PortSwigger : \emph{Bypassing GraphQL brute force protections}.
-        \item Objectif : se connecter au compte de \texttt{carlos} malgré une protection anti-brute force.
-        \item Idée clé : GraphQL permet de regrouper \textbf{plusieurs tentatives dans une seule requête} grâce aux \emph{aliases}.
-    \end{itemize}
+\begin{frame}{Introduction}
+    % TODO: context, problem statement, agenda
 \end{frame}
 
-% ------------------------------------------------------------
-\section{Vulnérabilité}
+% ============================================================
+\section{What is GraphQL?}
+% ============================================================
 
-\begin{frame}{La vulnérabilité}
-    \begin{itemize}
-        \item La protection compte les \textbf{requêtes}, pas les tentatives de login.
-        \item En GraphQL, on peut appeler la même mutation $N$ fois dans une requête via des alias :
-    \end{itemize}
-    \begin{block}{Aliases GraphQL}
-        \texttt{bruteforce0: login(...)}\\
-        \texttt{bruteforce1: login(...)}\\
-        \texttt{\dots}
-    \end{block}
-    \begin{itemize}
-        \item Résultat : une centaine de mots de passe testés en \textbf{une seule requête}.
-    \end{itemize}
+\begin{frame}{What is GraphQL?}
+    % TODO: principle, single endpoint, client-defined queries
 \end{frame}
 
-% ------------------------------------------------------------
-\section{Exploitation}
-
-\begin{frame}[fragile]{Le script d'exploitation}
-    \begin{lstlisting}[language=Python]
-query = "mutation login{"
-for i in range(len(passwords)):
-    query += f"""
-      bruteforce{i}:login(input: {{username: "{username}",
-                                    password: "{passwords[i]}"}})
-      {{ token success }}
-    """
-query += "}"
-    \end{lstlisting}
+\begin{frame}{GraphQL vs REST}
+    % TODO: comparison, key vocabulary (query, mutation, schema, resolver, aliases)
 \end{frame}
 
-\begin{frame}{Résultat}
-    \begin{itemize}
-        \item Chaque alias renvoie un champ \texttt{success}.
-        \item On repère le mot de passe pour lequel \texttt{success == true}.
-        \item Connexion réussie au compte de \texttt{carlos}. \textbf{Lab résolu.}
-    \end{itemize}
+% ============================================================
+\section{Attack surface}
+% ============================================================
+
+\begin{frame}{Attack surface}
+    % TODO: overview of typical GraphQL weaknesses
 \end{frame}
 
-% ------------------------------------------------------------
+\begin{frame}{Attack surface}
+    % TODO: zoom on the targeted weakness
+\end{frame}
+
+% ============================================================
+\section{Examples of exploits}
+% ============================================================
+
+\begin{frame}{Examples of exploits}
+    % TODO: to be filled later
+\end{frame}
+
+\begin{frame}[fragile]{Examples of exploits}
+    % TODO: to be filled later (code / demo goes here -- frame is 'fragile' for lstlisting)
+\end{frame}
+
+% ============================================================
+\section{Mitigation}
+% ============================================================
+
+\begin{frame}{Mitigation}
+    % TODO: defenses mapped to each attack
+\end{frame}
+
+\begin{frame}{Mitigation}
+    % TODO: tools and best practices
+\end{frame}
+
+% ============================================================
 \section{Conclusion}
+% ============================================================
 
 \begin{frame}{Conclusion}
-    \begin{itemize}
-        \item GraphQL élargit la surface d'attaque : une requête = plusieurs opérations.
-        \item \textbf{Remédiation} : limiter le nombre d'alias/opérations par requête, compter les tentatives applicatives et non les requêtes HTTP.
-    \end{itemize}
+    % TODO: key takeaways
+\end{frame}
+
+\begin{frame}
     \vfill
     \centering
-    \Large Merci de votre attention !
+    \Large Thank you for your attention!
+    \vfill
 \end{frame}
 
 \end{document}
