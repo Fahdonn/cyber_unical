@@ -46,7 +46,14 @@
 % ============================================================
 
 \begin{frame}{Introduction}
-    % TODO: context, problem statement, agenda
+    \begin{itemize}
+        \setlength{\itemsep}{0.8em}
+        \item APIs are an essential part of modern web applications.
+        \item GraphQL provides a flexible way to access data.
+        \item This flexibility introduces specific security challenges.
+        \item Our goal is to understand common GraphQL vulnerabilities
+        and how to prevent them.
+    \end{itemize}
 \end{frame}
 
 % ============================================================
@@ -122,12 +129,39 @@ query {
 \section{Attack surface}
 % ============================================================
 
-\begin{frame}{Attack surface}
-    % TODO: overview of typical GraphQL weaknesses
+\begin{frame}{Attack surface: Common vulnerabilities}
+    \begin{itemize}
+        \setlength{\itemsep}{0.8em}
+        \item \textbf{Introspection risks}: unintended
+        exposure of the API structure.
+        \item \textbf{Broken access control}: unauthorized
+        access to data or actions.
+        \item \textbf{Rate limiting weaknesses}: insufficient
+        protection against automated abuse.
+        \item \textbf{Cross-site request forgery (CSRF)}:
+        unintended actions on behalf of authenticated users.
+        \item \textbf{Denial of Service (DoS)}: excessive
+        consumption of server resources.
+    \end{itemize}
 \end{frame}
 
-\begin{frame}{Attack surface}
-    % TODO: zoom on the targeted weakness
+\begin{frame}{Attack surface: Security challenges}
+    \begin{itemize}
+        \setlength{\itemsep}{0.8em}
+        \item Clients control the structure of queries.
+        \item A single endpoint provides access to many resources.
+        \item Nested queries can increase server workload.
+        \item Authorization must be enforced at the
+        object and field levels.
+        \item HTTP-level security controls alone
+        may be insufficient.
+    \end{itemize}
+
+    \medskip
+    \begin{block}{Key takeaway}
+        GraphQL is not inherently insecure, but its
+        flexibility requires appropriate security controls.
+    \end{block}
 \end{frame}
 
 % ============================================================
