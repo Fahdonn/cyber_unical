@@ -147,8 +147,26 @@ query { __typename }
 # Introspection probe
 { __schema { queryType { name } } }
     \end{lstlisting}
-    % TODO: screenshot -- schema graph from nathanrandal.com/graphql-visualizer/
-    % TODO (optional): show a "Did you mean ...?" suggestion message
+    % Optional: schema graph from nathanrandal.com/graphql-visualizer/
+\end{frame}
+
+% ---- Exploit 1b: the reconstructed schema (real result) ----
+\begin{frame}[fragile]{Introspection result: the reconstructed schema}
+    The introspection response lets us rebuild the schema (meta \texttt{\_\_}types hidden):
+\begin{lstlisting}[language=,caption={}]
+type Query {
+  getUser(id: Int!): User
+}
+type Mutation {
+  deleteOrganizationUser(input: DeleteOrganizationUserInput): DeleteOrganizationUserResponse
+}
+type User       { id: Int!   username: String! }
+input DeleteOrganizationUserInput { id: Int! }
+\end{lstlisting}
+    \begin{itemize}
+        \item A destructive \texttt{deleteOrganizationUser} mutation is exposed.
+        \item \texttt{getUser(id: Int!)} takes a sequential ID $\rightarrow$ user enumeration (IDOR).
+    \end{itemize}
 \end{frame}
 
 % ---- Exploit 2: rate-limit bypass via aliases (our lab) ----
