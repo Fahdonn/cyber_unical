@@ -234,15 +234,15 @@ query += "}"
 \section{Mitigation}
 % ============================================================
 
-% ---- Slide 1: Public APIs & Schema Exposure ----
-\begin{frame}{Mitigation (1/4) : Public APIs and Schema Exposure}
+% ---- Slide 1: Public GraphQL endpoints & Schema Exposure ----
+\begin{frame}{Mitigation (1/4) : Public endpoints and Schema Exposure}
     \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
         \begin{problemblock}{Problem}
             \begin{itemize}
                 \setlength{\itemsep}{0.5em}
-                \item For public APIs, \textbf{introspection} is often left enabled.
-                \item It exposes how the API is structured.
+                \item For public GraphQL endpoints, \textbf{introspection} is often left enabled.
+                \item It exposes how the GraphQL is structured.
                 \item Private fields (e.g., \textbf{email addresses} or \textbf{user IDs}) can be exposed to the public.
             \end{itemize}
         \end{problemblock}
@@ -270,7 +270,7 @@ query += "}"
         \begin{problemblock}{Problem}
             \begin{itemize}
                 \setlength{\itemsep}{0.4em}
-                \item Non-public APIs can leave introspection enabled in production.
+                \item Non-public GraphQL endpoints can leave introspection enabled in production.
                 \item Regex filters (blocking \texttt{\_\_schema\{}) are bypassed via spaces, newlines, or alternative HTTP methods.
                 \item \textbf{Error suggestions} (\textit{``Did you mean...''}) let tools like \textbf{Clairvoyance} reconstruct the schema.
             \end{itemize}
