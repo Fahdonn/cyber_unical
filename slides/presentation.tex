@@ -11,6 +11,31 @@
 \usetheme{Madrid}
 \usecolortheme{seahorse}
 
+% ======================== CUSTOM BOX COLORS (MITIGATION) ========================
+\definecolor{probTitle}{RGB}{165, 42, 42}
+\definecolor{probBg}{RGB}{252, 242, 242}
+
+\definecolor{solTitle}{RGB}{34, 116, 71}
+\definecolor{solBg}{RGB}{238, 248, 242}
+
+\definecolor{exTitle}{RGB}{44, 82, 130}
+\definecolor{exBg}{RGB}{238, 244, 252}
+
+\newenvironment<>{problemblock}[1]{%
+  \setbeamercolor{block title}{fg=white,bg=probTitle}%
+  \setbeamercolor{block body}{fg=black,bg=probBg}%
+  \begin{block}#2{#1}}{\end{block}}
+
+\newenvironment<>{solutionblock}[1]{%
+  \setbeamercolor{block title}{fg=white,bg=solTitle}%
+  \setbeamercolor{block body}{fg=black,bg=solBg}%
+  \begin{block}#2{#1}}{\end{block}}
+
+\newenvironment<>{myexampleblock}[1]{%
+  \setbeamercolor{block title}{fg=white,bg=exTitle}%
+  \setbeamercolor{block body}{fg=black,bg=exBg}%
+  \begin{block}#2{#1}}{\end{block}}
+
 % ======================== CODE STYLE ========================
 \lstset{
     basicstyle=\ttfamily\footnotesize,
@@ -19,6 +44,7 @@
     commentstyle=\color{green!50!black},
     breaklines=true,
     frame=single,
+    backgroundcolor=\color{white},
     showstringspaces=false
 }
 
@@ -209,29 +235,30 @@ query += "}"
 % ============================================================
 
 % ---- Slide 1: Public APIs & Schema Exposure ----
-\begin{frame}{Mitigation (1/4): Public APIs and Schema Exposure}
+\begin{frame}{Mitigation (1/4) : Public APIs and Schema Exposure}
     \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-        \textbf{Problem}
-        \begin{itemize}
-            \setlength{\itemsep}{0.6em}
-            \item For public APIs, \textbf{introspection} is often left enabled.
-            \item It exposes how the API is structured.
-            \item Private fields (e.g., \textbf{email addresses} or \textbf{user IDs}) can be exposed to the public.
-        \end{itemize}
+        \begin{problemblock}{Problem}
+            \begin{itemize}
+                \setlength{\itemsep}{0.5em}
+                \item For public APIs, \textbf{introspection} is often left enabled.
+                \item It exposes how the API is structured.
+                \item Private fields (e.g., \textbf{email addresses} or \textbf{user IDs}) can be exposed to the public.
+            \end{itemize}
+        \end{problemblock}
     \end{column}
     \begin{column}{0.48\textwidth}
-        \textbf{Solution}
-        \begin{itemize}
-            \setlength{\itemsep}{0.6em}
-            \item \textbf{Review the schema} so private fields are never exposed to the public.
-        \end{itemize}
+        \begin{solutionblock}{Solution}
+            \begin{itemize}
+                \item \textbf{Review the schema} so private fields are never exposed to the public.
+            \end{itemize}
+        \end{solutionblock}
 
-        \medskip
-        \textbf{Example}
-        \begin{itemize}
-            \item Even if a field or object exists, the \textbf{resolver} checks whether the current user is actually \textbf{authorized} to access that specific resource before returning it.
-        \end{itemize}
+        \begin{myexampleblock}{Example}
+            \begin{itemize}
+                \item Even if a field or object exists, the \textbf{resolver} checks whether the current user is actually \textbf{authorized} to access that specific resource before returning it.
+            \end{itemize}
+        \end{myexampleblock}
     \end{column}
     \end{columns}
 \end{frame}
@@ -240,23 +267,24 @@ query += "}"
 \begin{frame}[fragile]{Mitigation (2/4) : Introspection and Suggestions}
     \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-        \textbf{Problem}
-        \begin{itemize}
-            \setlength{\itemsep}{0.6em}
-            \item Non-public APIs can  leave introspection enabled in production.
-            \item Regex filters (blocking \texttt{\_\_schema\{}) are bypassed via spaces, newlines, or alternative HTTP methods.
-            \item \textbf{Error suggestions} (\textit{``Did you mean...''}) let tools like \textbf{Clairvoyance} reconstruct the schema.
-        \end{itemize}
+        \begin{problemblock}{Problem}
+            \begin{itemize}
+                \setlength{\itemsep}{0.4em}
+                \item Non-public APIs can leave introspection enabled in production.
+                \item Regex filters (blocking \texttt{\_\_schema\{}) are bypassed via spaces, newlines, or alternative HTTP methods.
+                \item \textbf{Error suggestions} (\textit{``Did you mean...''}) let tools like \textbf{Clairvoyance} reconstruct the schema.
+            \end{itemize}
+        \end{problemblock}
     \end{column}
     \begin{column}{0.48\textwidth}
-        \textbf{Solution}
-        \begin{itemize}
-            \item Disable introspection \textbf{natively} in production (not with a regex).
-            \item Disable \textbf{error suggestions}.
-        \end{itemize}
+        \begin{solutionblock}{Solution}
+            \begin{itemize}
+                \item Disable introspection \textbf{natively} in production (not with a regex).
+                \item Disable \textbf{error suggestions}.
+            \end{itemize}
+        \end{solutionblock}
 
-        \medskip
-        \textbf{Example (Apollo Server v4+)}
+        \begin{myexampleblock}{Example (Apollo Server v4+)}
 \begin{lstlisting}[language=]
 new ApolloServer({
   typeDefs, resolvers,
@@ -264,6 +292,7 @@ new ApolloServer({
   hideSchemaDetailsFromClientErrors: true
 });
 \end{lstlisting}
+        \end{myexampleblock}
     \end{column}
     \end{columns}
 \end{frame}
@@ -272,26 +301,28 @@ new ApolloServer({
 \begin{frame}{Mitigation (3/4) : Brute-Force attacks and DoS}
     \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-        \textbf{Problem}
-        \begin{itemize}
-            \setlength{\itemsep}{0.6em}
-            \item Attackers pack many \textbf{aliased operations} into a single request to bypass HTTP rate limits (brute-force).
-            \item \textbf{Deeply nested queries} (many levels of nesting) overload the server and cause a \textbf{Denial-of-Service (DoS)}.
-        \end{itemize}
+        \begin{problemblock}{Problem}
+            \begin{itemize}
+                \setlength{\itemsep}{0.5em}
+                \item Attackers pack many \textbf{aliased operations} into a single request to bypass HTTP rate limits (brute-force).
+                \item \textbf{Deeply nested queries} (many levels of nesting) overload the server and cause a \textbf{Denial-of-Service (DoS)}.
+            \end{itemize}
+        \end{problemblock}
     \end{column}
     \begin{column}{0.48\textwidth}
-        \textbf{Solution}
-        \begin{itemize}
-            \item Limit \textbf{query depth}.
-            \item Cap the number of \textbf{aliases} and \textbf{operations} per request.
-            \item Restrict \textbf{payload size in bytes} and apply \textbf{cost analysis}.
-        \end{itemize}
+        \begin{solutionblock}{Solution}
+            \begin{itemize}
+                \item Limit \textbf{query depth}.
+                \item Cap the number of \textbf{aliases} and \textbf{operations} per request.
+                \item Restrict \textbf{payload size in bytes} and apply \textbf{cost analysis}.
+            \end{itemize}
+        \end{solutionblock}
 
-        \medskip
-        \textbf{Example}
-        \begin{itemize}
-            \item The server rejects a query upfront if it exceeds a max number of aliases, a max nesting depth, or a high computed cost.
-        \end{itemize}
+        \begin{myexampleblock}{Example}
+            \begin{itemize}
+                \item The server rejects a query upfront if it exceeds a max number of aliases, a max nesting depth, or a high computed cost.
+            \end{itemize}
+        \end{myexampleblock}
     \end{column}
     \end{columns}
 \end{frame}
@@ -300,25 +331,27 @@ new ApolloServer({
 \begin{frame}{Mitigation (4/4) : GraphQL CSRF}
     \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-        \textbf{Problem}
-        \begin{itemize}
-            \setlength{\itemsep}{0.6em}
-            \item An attacker's site can trigger a malicious mutation using a standard HTML form (\texttt{x-www-form-urlencoded}) or a \texttt{GET} request.
-        \end{itemize}
+        \begin{problemblock}{Problem}
+            \begin{itemize}
+                \setlength{\itemsep}{0.5em}
+                \item An attacker's site can trigger a malicious mutation using a standard HTML form (\texttt{x-www-form-urlencoded}) or a \texttt{GET} request.
+            \end{itemize}
+        \end{problemblock}
     \end{column}
     \begin{column}{0.48\textwidth}
-        \textbf{Solution}
-        \begin{itemize}
-            \item Only accept \texttt{POST} requests with an \texttt{application/json} content type.
-            \item Verify that the body matches that content type.
-            \item Enforce a secure \textbf{CSRF token} mechanism.
-        \end{itemize}
+        \begin{solutionblock}{Solution}
+            \begin{itemize}
+                \item Only accept \texttt{POST} requests with an \texttt{application/json} content type.
+                \item Verify that the body matches that content type.
+                \item Enforce a secure \textbf{CSRF token} mechanism.
+            \end{itemize}
+        \end{solutionblock}
 
-        \medskip
-        \textbf{Example}
-        \begin{itemize}
-            \item Form-encoded \texttt{POST} or \texttt{GET} mutations are rejected because they are not validated JSON \texttt{POST} requests with a valid CSRF token.
-        \end{itemize}
+        \begin{myexampleblock}{Example}
+            \begin{itemize}
+                \item Form-encoded \texttt{POST} or \texttt{GET} mutations are rejected because they are not validated JSON \texttt{POST} requests with a valid CSRF token.
+            \end{itemize}
+        \end{myexampleblock}
     \end{column}
     \end{columns}
 \end{frame}
@@ -329,13 +362,14 @@ new ApolloServer({
 
 \begin{frame}{Conclusion}
     \begin{itemize}
-    \item \vfill
-    \centering
-    \Large Thank you for your attention!
-    \vfill
+        \setlength{\itemsep}{0.8em}
+        \item Single endpoints, flexible queries, and introspection make GraphQL useful, but create new risks in production.
+        \item Most flaws come from setup mistakes : trusting user input, exposing too much data, or using classic checks that don't fit GraphQL.
     \end{itemize}
+
+    \vfill
+    \centering
+    \large\textbf{Thank you for your attention!}
 \end{frame}
-
-
 
 \end{document}
