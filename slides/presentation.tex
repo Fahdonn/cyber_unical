@@ -46,14 +46,7 @@
 % ============================================================
 
 \begin{frame}{Introduction}
-    \begin{itemize}
-        \setlength{\itemsep}{0.8em}
-        \item APIs are an essential part of modern web applications.
-        \item GraphQL provides a flexible way to access data.
-        \item This flexibility introduces specific security challenges.
-        \item Our goal is to understand common GraphQL vulnerabilities
-        and how to prevent them.
-    \end{itemize}
+    % TODO: context, problem statement, agenda
 \end{frame}
 
 % ============================================================
@@ -129,39 +122,12 @@ query {
 \section{Attack surface}
 % ============================================================
 
-\begin{frame}{Attack surface: Common vulnerabilities}
-    \begin{itemize}
-        \setlength{\itemsep}{0.8em}
-        \item \textbf{Introspection risks}: unintended
-        exposure of the API structure.
-        \item \textbf{Broken access control}: unauthorized
-        access to data or actions.
-        \item \textbf{Rate limiting weaknesses}: insufficient
-        protection against automated abuse.
-        \item \textbf{Cross-site request forgery (CSRF)}:
-        unintended actions on behalf of authenticated users.
-        \item \textbf{Denial of Service (DoS)}: excessive
-        consumption of server resources.
-    \end{itemize}
+\begin{frame}{Attack surface}
+    % TODO: overview of typical GraphQL weaknesses
 \end{frame}
 
-\begin{frame}{Attack surface: Security challenges}
-    \begin{itemize}
-        \setlength{\itemsep}{0.8em}
-        \item Clients control the structure of queries.
-        \item A single endpoint provides access to many resources.
-        \item Nested queries can increase server workload.
-        \item Authorization must be enforced at the
-        object and field levels.
-        \item HTTP-level security controls alone
-        may be insufficient.
-    \end{itemize}
-
-    \medskip
-    \begin{block}{Key takeaway}
-        GraphQL is not inherently insecure, but its
-        flexibility requires appropriate security controls.
-    \end{block}
+\begin{frame}{Attack surface}
+    % TODO: zoom on the targeted weakness
 \end{frame}
 
 % ============================================================
@@ -242,12 +208,119 @@ query += "}"
 \section{Mitigation}
 % ============================================================
 
-\begin{frame}{Mitigation}
-    % TODO: defenses mapped to each attack
+% ---- Slide 1: Public APIs & Schema Exposure ----
+\begin{frame}{Mitigation (1/4): Public APIs and Schema Exposure}
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+        \textbf{Problem}
+        \begin{itemize}
+            \setlength{\itemsep}{0.6em}
+            \item For public APIs, \textbf{introspection} is often left enabled.
+            \item It exposes how the API is structured.
+            \item Private fields (e.g., \textbf{email addresses} or \textbf{user IDs}) can be exposed to the public.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \textbf{Solution}
+        \begin{itemize}
+            \setlength{\itemsep}{0.6em}
+            \item \textbf{Review the schema} so private fields are never exposed to the public.
+        \end{itemize}
+
+        \medskip
+        \textbf{Example}
+        \begin{itemize}
+            \item Even if a field or object exists, the \textbf{resolver} checks whether the current user is actually \textbf{authorized} to access that specific resource before returning it.
+        \end{itemize}
+    \end{column}
+    \end{columns}
 \end{frame}
 
-\begin{frame}{Mitigation}
-    % TODO: tools and best practices
+% ---- Slide 2: Non-Public APIs: Introspection & Suggestions ----
+\begin{frame}[fragile]{Mitigation (2/4) : Introspection and Suggestions}
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+        \textbf{Problem}
+        \begin{itemize}
+            \setlength{\itemsep}{0.6em}
+            \item Non-public APIs can  leave introspection enabled in production.
+            \item Regex filters (blocking \texttt{\_\_schema\{}) are bypassed via spaces, newlines, or alternative HTTP methods.
+            \item \textbf{Error suggestions} (\textit{``Did you mean...''}) let tools like \textbf{Clairvoyance} reconstruct the schema.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \textbf{Solution}
+        \begin{itemize}
+            \item Disable introspection \textbf{natively} in production (not with a regex).
+            \item Disable \textbf{error suggestions}.
+        \end{itemize}
+
+        \medskip
+        \textbf{Example (Apollo Server v4+)}
+\begin{lstlisting}[language=]
+new ApolloServer({
+  typeDefs, resolvers,
+  introspection: false,
+  hideSchemaDetailsFromClientErrors: true
+});
+\end{lstlisting}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+% ---- Slide 3: Brute-Force & Denial-of-Service (DoS) ----
+\begin{frame}{Mitigation (3/4) : Brute-Force attacks and DoS}
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+        \textbf{Problem}
+        \begin{itemize}
+            \setlength{\itemsep}{0.6em}
+            \item Attackers pack many \textbf{aliased operations} into a single request to bypass HTTP rate limits (brute-force).
+            \item \textbf{Deeply nested queries} (many levels of nesting) overload the server and cause a \textbf{Denial-of-Service (DoS)}.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \textbf{Solution}
+        \begin{itemize}
+            \item Limit \textbf{query depth}.
+            \item Cap the number of \textbf{aliases} and \textbf{operations} per request.
+            \item Restrict \textbf{payload size in bytes} and apply \textbf{cost analysis}.
+        \end{itemize}
+
+        \medskip
+        \textbf{Example}
+        \begin{itemize}
+            \item The server rejects a query upfront if it exceeds a max number of aliases, a max nesting depth, or a high computed cost.
+        \end{itemize}
+    \end{column}
+    \end{columns}
+\end{frame}
+
+% ---- Slide 4: GraphQL CSRF ----
+\begin{frame}{Mitigation (4/4) : GraphQL CSRF}
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+        \textbf{Problem}
+        \begin{itemize}
+            \setlength{\itemsep}{0.6em}
+            \item An attacker's site can trigger a malicious mutation using a standard HTML form (\texttt{x-www-form-urlencoded}) or a \texttt{GET} request.
+        \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+        \textbf{Solution}
+        \begin{itemize}
+            \item Only accept \texttt{POST} requests with an \texttt{application/json} content type.
+            \item Verify that the body matches that content type.
+            \item Enforce a secure \textbf{CSRF token} mechanism.
+        \end{itemize}
+
+        \medskip
+        \textbf{Example}
+        \begin{itemize}
+            \item Form-encoded \texttt{POST} or \texttt{GET} mutations are rejected because they are not validated JSON \texttt{POST} requests with a valid CSRF token.
+        \end{itemize}
+    \end{column}
+    \end{columns}
 \end{frame}
 
 % ============================================================
@@ -255,14 +328,14 @@ query += "}"
 % ============================================================
 
 \begin{frame}{Conclusion}
-    % TODO: key takeaways
-\end{frame}
-
-\begin{frame}
-    \vfill
+    \begin{itemize}
+    \item \vfill
     \centering
     \Large Thank you for your attention!
     \vfill
+    \end{itemize}
 \end{frame}
+
+
 
 \end{document}
