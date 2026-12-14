@@ -72,7 +72,14 @@
 % ============================================================
 
 \begin{frame}{Introduction}
-    % TODO: context, problem statement, agenda
+    \begin{itemize}
+        \setlength{\itemsep}{0.8em}
+        \item APIs are an essential part of modern web applications.
+        \item GraphQL provides a flexible way to access data.
+        \item This flexibility introduces specific security challenges.
+        \item Our goal is to understand common GraphQL vulnerabilities
+              and how to prevent them.
+    \end{itemize}
 \end{frame}
 
 % ============================================================
@@ -231,12 +238,177 @@ query {
 \section{Attack surface}
 % ============================================================
 
-\begin{frame}{Attack surface}
-    % TODO: overview of typical GraphQL weaknesses
+\begin{frame}{GraphQL Attack Surface}
+
+    \setbeamercolor{riskbox}{fg=probTitle,bg=probBg}
+
+    The attack surface represents points where an application
+    is exposed to potential attacks.
+
+    \medskip
+
+    \begin{columns}[T,onlytextwidth]
+
+        % ---------- CLIENT ----------
+        \begin{column}{0.30\textwidth}
+
+            \begin{block}{Client}
+                \centering
+                HTTP request
+            \end{block}
+
+            \noindent\makebox[\linewidth][c]{%
+                \color{probTitle}
+                \setlength{\unitlength}{1pt}
+                \begin{picture}(1,16)
+                    \multiput(0,0)(0,4){4}{\rule{1pt}{2.5pt}}
+                \end{picture}
+            }\par
+
+            \begin{beamercolorbox}[
+                wd=\linewidth,
+                rounded=true,
+                center
+            ]{riskbox}
+                \parbox[c][1.9cm][c]{0.90\linewidth}{
+                    \centering
+                    \small
+                    CSRF
+
+                    \medskip
+                    Unsafe input handling
+                }
+            \end{beamercolorbox}
+
+        \end{column}
+
+        % ---------- ARROW ----------
+        \begin{column}{0.04\textwidth}
+            \vspace{0.65cm}
+            \centering
+            $\rightarrow$
+        \end{column}
+
+        % ---------- GRAPHQL API ----------
+        \begin{column}{0.30\textwidth}
+
+            \begin{block}{GraphQL API}
+                \centering
+                Request processing
+            \end{block}
+
+            \noindent\makebox[\linewidth][c]{%
+                \color{probTitle}
+                \setlength{\unitlength}{1pt}
+                \begin{picture}(1,16)
+                    \multiput(0,0)(0,4){4}{\rule{1pt}{2.5pt}}
+                \end{picture}
+            }\par
+
+            \begin{beamercolorbox}[
+                wd=\linewidth,
+                rounded=true,
+                center
+            ]{riskbox}
+                \parbox[c][1.9cm][c]{0.90\linewidth}{
+                    \centering
+                    \small
+                    Schema exposure
+
+                    \medskip
+                    Weak rate limiting
+                }
+            \end{beamercolorbox}
+
+        \end{column}
+
+        % ---------- ARROW ----------
+        \begin{column}{0.04\textwidth}
+            \vspace{0.65cm}
+            \centering
+            $\rightarrow$
+        \end{column}
+
+        % ---------- BACKEND ----------
+        \begin{column}{0.30\textwidth}
+
+            \begin{block}{Backend}
+                \centering
+                Data and services
+            \end{block}
+
+            \noindent\makebox[\linewidth][c]{%
+                \color{probTitle}
+                \setlength{\unitlength}{1pt}
+                \begin{picture}(1,16)
+                    \multiput(0,0)(0,4){4}{\rule{1pt}{2.5pt}}
+                \end{picture}
+            }\par
+
+            \begin{beamercolorbox}[
+                wd=\linewidth,
+                rounded=true,
+                center
+            ]{riskbox}
+                \parbox[c][1.9cm][c]{0.90\linewidth}{
+                    \centering
+                    \small
+                    Broken access control
+
+                    \medskip
+                    Resource exhaustion
+                }
+            \end{beamercolorbox}
+
+        \end{column}
+
+    \end{columns}
+
+    \bigskip
+
+    \begin{block}{Key takeaway}
+        Security risks can arise at different stages
+        of request processing.
+    \end{block}
+
 \end{frame}
 
-\begin{frame}{Attack surface}
-    % TODO: zoom on the targeted weakness
+\begin{frame}{Potential Security Impact}
+
+    GraphQL vulnerabilities can affect the three fundamental
+    principles of information security.
+
+    \bigskip
+
+    \renewcommand{\arraystretch}{1.8}
+
+    \begin{center}
+        \begin{tabular}{p{0.30\textwidth} p{0.58\textwidth}}
+            \hline
+            \textbf{Security principle} &
+            \textbf{Potential impact} \\
+            \hline
+
+            \textbf{Confidentiality} &
+            Exposure of sensitive user data. \\
+
+            \textbf{Integrity} &
+            Unauthorized modification or deletion of data. \\
+
+            \textbf{Availability} &
+            Service disruption due to excessive workload. \\
+
+            \hline
+        \end{tabular}
+    \end{center}
+
+    \bigskip
+
+    \begin{block}{Key takeaway}
+        The impact depends on the vulnerability and
+        the resources exposed by the API.
+    \end{block}
+
 \end{frame}
 
 % ============================================================
