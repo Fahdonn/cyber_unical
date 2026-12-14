@@ -144,6 +144,89 @@ query {
     \end{itemize}
 \end{frame}
 
+\begin{frame}[fragile]{Mutation Example}
+    A mutation modifies data on the server and can return
+    the updated values.
+
+    \medskip
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \textbf{Request}
+
+\begin{lstlisting}
+mutation {
+  updatePost(id: 1,
+    title: "New title") {
+    id
+    title
+  }
+}
+\end{lstlisting}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Response}
+
+\begin{lstlisting}
+{
+  "data": {
+    "updatePost": {
+      "id": 1,
+      "title": "New title"
+    }
+  }
+}
+\end{lstlisting}
+        \end{column}
+    \end{columns}
+
+    \medskip
+    The client specifies which fields to return after the update.
+\end{frame}
+
+\begin{frame}[fragile]{Aliases Example}
+    Aliases allow clients to rename fields in the response
+    and request the same field with different arguments.
+
+    \medskip
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \textbf{Request}
+
+\begin{lstlisting}
+query {
+  first: post(id: 1) {
+    title
+  }
+  second: post(id: 2) {
+    title
+  }
+}
+\end{lstlisting}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Response}
+
+\begin{lstlisting}
+{
+  "data": {
+    "first": {
+      "title": "First post"
+    },
+    "second": {
+      "title": "Second post"
+    }
+  }
+}
+\end{lstlisting}
+        \end{column}
+    \end{columns}
+
+    \medskip
+    Both fields are requested within a single HTTP request.
+\end{frame}
+
 % ============================================================
 \section{Attack surface}
 % ============================================================
